@@ -22,6 +22,7 @@ int main(int argc, char *argv[])
     {
         line[strcspn(line, "\n")] = '\0';   // strip the newline
         // TODO: parse and handle one line
+        printf("%s", line);
     }
 
     fclose(f);
