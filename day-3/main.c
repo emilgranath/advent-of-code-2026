@@ -3,6 +3,15 @@
 
 #define size 141 // Change depending on how many rows and columns are in the input
 
+char petrichor[size][size];
+
+static int isTree(int row, int col)
+{
+    if (row < 0 || row >= size || col < 0 || col >= size)
+        return 0;
+    return petrichor[row][col] == '#';
+}
+
 int main(int argc, char *argv[])
 {
     if (argc != 2)
@@ -18,7 +27,6 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    char petrichor[size][size];
     int c;
     int numberOfSquares = 0;
     int xPos = 0;
@@ -26,13 +34,13 @@ int main(int argc, char *argv[])
 
     while ((c = fgetc(f)) != EOF)
     {
-        if(c == '\n' || c == '\r')
+        if (c == '\n' || c == '\r')
             continue;
 
         if (yPos > size)
             break;
 
-        if((char)c == '.' || (char)c == '#')
+        if ((char)c == '.' || (char)c == '#')
             petrichor[yPos][xPos] = (char)c;
 
         xPos++;
@@ -45,17 +53,20 @@ int main(int argc, char *argv[])
 
     fclose(f);
 
-    for (int startRow = 0; startRow < size; startRow++)
+    for (int row = 0; row < size; row++)
     {
-        for (int startCol = 0; startCol < size; startCol++)
+        for (int col = 0; col < size; col++)
         {
-            if (petrichor[startRow][startCol] == '#')
+            if (!isTree(row, col))
+                continue;
+
+            for (int dr = 1; dr < size; dr++)
             {
-                for (int added = 1; added < size; added++)
+                for (int dc = 0; dc < size; dc++)
                 {
-                    if (startRow + added == size || startCol + added == size)
-                        break;
-                    if (petrichor[startRow][startCol + added] == '#' && petrichor[startRow + added][startCol] == '#' && petrichor[startRow + added][startCol + added] == '#')
+                    if (isTree(row + dr, col + dc) &&
+                        isTree(row - dc, col + dr) &&
+                        isTree(row + dr - dc, col + dc + dr))
                     {
                         numberOfSquares++;
                     }
